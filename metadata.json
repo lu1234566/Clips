@@ -1,0 +1,6 @@
+{
+  "name": "SiegeCut AI",
+  "description": "Editor de vídeos inteligente e assistente analista especializado em Rainbow Six Siege para criação de clipes, highlights e thumbnails.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
