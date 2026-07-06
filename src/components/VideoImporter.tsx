@@ -67,18 +67,16 @@ export default function VideoImporter({ onImportSuccess }: VideoImporterProps) {
     setProgress(0);
     setAnalysisResult(null);
 
+    let currentProgress = 0;
     const interval = setInterval(() => {
-      setProgress((prev) => {
-        const next = prev + 5;
-        if (next >= 100) {
-          clearInterval(interval);
-          setTimeout(() => {
-            finishAnalysis();
-          }, 0);
-          return 100;
-        }
-        return next;
-      });
+      currentProgress += 5;
+      if (currentProgress >= 100) {
+        clearInterval(interval);
+        setProgress(100);
+        finishAnalysis();
+      } else {
+        setProgress(currentProgress);
+      }
     }, 150);
   };
 
@@ -90,7 +88,7 @@ export default function VideoImporter({ onImportSuccess }: VideoImporterProps) {
     const R6_OPERATORS = ['Ash', 'Jäger', 'Doc', 'Bandit', 'Ace', 'Azami', 'Fenrir', 'Iana', 'Valkyrie'];
     const randomMap = R6_MAPS[Math.floor(Math.random() * R6_MAPS.length)];
     const randomOp = R6_OPERATORS[Math.floor(Math.random() * R6_OPERATORS.length)];
-    const randomId = `imported-${Date.now()}`;
+    const randomId = `imported-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
 
     const newScenario: MatchScenario = {
       id: randomId,
@@ -108,7 +106,7 @@ export default function VideoImporter({ onImportSuccess }: VideoImporterProps) {
       audioWaveData: Array.from({ length: 60 }, () => Math.floor(Math.random() * 80) + 15),
       events: [
         {
-          id: `ev-new-1`,
+          id: `ev-${randomId}-1`,
           timestamp: 32.0,
           type: 'Kill',
           importance: 'medium',
@@ -118,7 +116,7 @@ export default function VideoImporter({ onImportSuccess }: VideoImporterProps) {
           duration: 7
         },
         {
-          id: `ev-new-2`,
+          id: `ev-${randomId}-2`,
           timestamp: 88.5,
           type: Math.random() > 0.5 ? 'Double Kill' : 'Clutch',
           importance: 'high',
@@ -128,7 +126,7 @@ export default function VideoImporter({ onImportSuccess }: VideoImporterProps) {
           duration: 10
         },
         {
-          id: `ev-new-3`,
+          id: `ev-${randomId}-3`,
           timestamp: 145.2,
           type: 'Headshot',
           importance: 'medium',

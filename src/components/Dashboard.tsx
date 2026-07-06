@@ -5,21 +5,22 @@ import { MatchScenario, Operator } from '../types';
 import { MATCH_SCENARIOS, OPERATORS } from '../data';
 
 interface DashboardProps {
+  scenarios: MatchScenario[];
   onSelectScenario: (scenario: MatchScenario) => void;
   onNavigate: (view: string) => void;
 }
 
-export default function Dashboard({ onSelectScenario, onNavigate }: DashboardProps) {
+export default function Dashboard({ scenarios, onSelectScenario, onNavigate }: DashboardProps) {
   // Compute global stats
-  const totalMatches = MATCH_SCENARIOS.length;
-  const totalKills = MATCH_SCENARIOS.reduce((acc, m) => acc + m.totalKills, 0);
-  const avgHeadshot = Math.round(MATCH_SCENARIOS.reduce((acc, m) => acc + m.headshotRate, 0) / totalMatches);
-  const avgReactionTime = Math.round(MATCH_SCENARIOS.reduce((acc, m) => acc + m.avgReactionTimeMs, 0) / totalMatches);
-  const totalClips = MATCH_SCENARIOS.reduce((acc, m) => acc + m.events.length, 0);
+  const totalMatches = scenarios.length || 1;
+  const totalKills = scenarios.reduce((acc, m) => acc + m.totalKills, 0);
+  const avgHeadshot = Math.round(scenarios.reduce((acc, m) => acc + m.headshotRate, 0) / totalMatches);
+  const avgReactionTime = Math.round(scenarios.reduce((acc, m) => acc + m.avgReactionTimeMs, 0) / totalMatches);
+  const totalClips = scenarios.reduce((acc, m) => acc + m.events.length, 0);
   const timeSavedHrs = (totalClips * 0.45).toFixed(1); // 27 minutes per clip manual editing
 
   // Charts Data
-  const performanceData = MATCH_SCENARIOS.map((m) => ({
+  const performanceData = scenarios.map((m) => ({
     name: m.map,
     kills: m.totalKills,
     hs: m.headshotRate,
@@ -151,7 +152,7 @@ export default function Dashboard({ onSelectScenario, onNavigate }: DashboardPro
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {MATCH_SCENARIOS.map((scenario) => (
+            {scenarios.map((scenario) => (
               <div
                 key={scenario.id}
                 onClick={() => onSelectScenario(scenario)}

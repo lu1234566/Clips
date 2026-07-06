@@ -163,6 +163,7 @@ export default function App() {
           >
             {activeTab === 'dashboard' && (
               <Dashboard
+                scenarios={scenarios}
                 onSelectScenario={activeScenarioSelect}
                 onNavigate={handleNavigate}
               />

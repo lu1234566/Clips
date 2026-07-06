@@ -4,6 +4,24 @@ import { Play, Pause, RefreshCw, Music, Sparkles, AlertTriangle, Eye, Video, Sci
 import { MatchScenario, EditMode } from '../types';
 import { MOCK_MUSIC_TRACKS } from '../data';
 
+const MAP_BG_IMAGES: Record<string, string> = {
+  Oregon: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=800',
+  Clubhouse: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&q=80&w=800',
+  Consulate: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&q=80&w=800',
+  Border: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&q=80&w=800'
+};
+
+const OPERATOR_COLORS: Record<string, { color: string; bg: string; border: string; weapon: string }> = {
+  Ash: { color: 'text-orange-500', bg: 'bg-orange-500/10', border: 'border-orange-500/30', weapon: 'R4-C' },
+  Jäger: { color: 'text-blue-400', bg: 'bg-blue-500/10', border: 'border-blue-500/30', weapon: '416-C Carbine' },
+  Doc: { color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30', weapon: 'MP5' },
+  Bandit: { color: 'text-yellow-400', bg: 'bg-yellow-500/10', border: 'border-yellow-500/30', weapon: 'MP7' },
+  Thermite: { color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/30', weapon: '556XI' },
+  Ace: { color: 'text-purple-400', bg: 'bg-purple-500/10', border: 'border-purple-500/30', weapon: 'AK-12' },
+  Azami: { color: 'text-pink-400', bg: 'bg-pink-500/10', border: 'border-pink-500/30', weapon: '9x19VSN' },
+  Kaid: { color: 'text-indigo-400', bg: 'bg-indigo-500/10', border: 'border-indigo-500/30', weapon: 'AUG A3' },
+};
+
 interface HighlightsGeneratorProps {
   scenarios: MatchScenario[];
   selectedScenario: MatchScenario | null;
@@ -274,58 +292,104 @@ export default function HighlightsGenerator({
                 }`}
               >
                 {/* Simulated Game Footage (High precision game UI render) */}
-                <div className="absolute inset-0 bg-gradient-to-b from-zinc-900/40 via-transparent to-zinc-950/90" />
+                <div 
+                  className="absolute inset-0 bg-cover bg-center transition-all duration-500"
+                  style={{ backgroundImage: `url('${selectedScenario ? MAP_BG_IMAGES[selectedScenario.map] : MAP_BG_IMAGES.Oregon}')` }}
+                />
                 
-                {/* Dynamic Operator Overlay Background (Visual Representation) */}
-                <div className="absolute inset-0 flex items-center justify-center opacity-20 pointer-events-none">
-                  <div className="text-center font-extrabold text-white text-6xl tracking-widest select-none select-none select-none">
+                {/* Dark Vignette Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/10 to-black/80 pointer-events-none" />
+
+                {/* Grid Scanline effect for video aesthetics */}
+                <div className="absolute inset-0 pointer-events-none opacity-20 bg-[linear-gradient(rgba(18,16,16,0)_50%,_rgba(0,0,0,0.25)_50%),_linear-gradient(90deg,_rgba(255,0,0,0.06),_rgba(0,255,0,0.02),_rgba(0,0,255,0.06))] bg-[size:100%_4px,_6px_100%]" />
+
+                {/* Dynamic Operator Badge watermark */}
+                <div className="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none">
+                  <div className={`text-center font-black uppercase text-4xl tracking-widest select-none ${(selectedScenario && OPERATOR_COLORS[selectedScenario.operatorUsed]) ? OPERATOR_COLORS[selectedScenario.operatorUsed].color : 'text-orange-500'}`}>
                     {selectedScenario?.operatorUsed || 'R6'}
                   </div>
                 </div>
 
                 {/* HUD Elements */}
-                <div className="p-3 z-10 flex items-center justify-between text-white font-mono text-[10px] pointer-events-none">
-                  <div className="flex items-center gap-1">
-                    <span className="bg-orange-500 px-1 rounded text-white font-bold">LIVE</span>
+                <div className="p-3 z-10 flex items-center justify-between text-white font-mono text-[10px] pointer-events-none bg-gradient-to-b from-black/80 to-transparent">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+                    <span className="bg-red-600 px-1 py-0.5 rounded text-[8px] text-white font-extrabold uppercase tracking-wider">● REC</span>
                     <span>ROUND 3</span>
                   </div>
-                  <span className="text-zinc-400">{selectedScenario?.map.toUpperCase()}</span>
-                </div>
-
-                {/* Center visual: Target indicator or Weapon Crosshair */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-10 h-10 border border-dashed border-orange-500/50 rounded-full flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 bg-orange-500 rounded-full" />
+                  <div className="flex items-center gap-1.5 text-zinc-300">
+                    <span className="text-[9px] bg-zinc-900/80 px-1.5 py-0.5 rounded border border-zinc-700/50">14ms</span>
+                    <span>{selectedScenario?.map.toUpperCase()}</span>
                   </div>
                 </div>
 
-                {/* Killfeed simulation based on active event */}
-                <div className="p-3 z-10 space-y-2 pointer-events-none">
+                {/* Center visual: FPS Target indicator or Weapon Crosshair */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="relative w-12 h-12 flex items-center justify-center">
+                    {/* Outer circle with ticks */}
+                    <div className="absolute inset-0 border border-orange-500/30 rounded-full animate-spin-slow" />
+                    {/* Inner tactical reticle */}
+                    <div className="w-6 h-6 border-2 border-dashed border-orange-500 rounded-full flex items-center justify-center opacity-80">
+                      <div className="w-1 h-1 bg-red-500 rounded-full shadow-glow" />
+                    </div>
+                    {/* Crosshair guidelines */}
+                    <div className="absolute left-1/2 -translate-x-1/2 w-[1px] h-3 bg-orange-500/60 top-0" />
+                    <div className="absolute left-1/2 -translate-x-1/2 w-[1px] h-3 bg-orange-500/60 bottom-0" />
+                    <div className="absolute top-1/2 -translate-y-1/2 h-[1px] w-3 bg-orange-500/60 left-0" />
+                    <div className="absolute top-1/2 -translate-y-1/2 h-[1px] w-3 bg-orange-500/60 right-0" />
+                  </div>
+                </div>
+
+                {/* Interactive Killfeed / Tactical overlays / Subtitles */}
+                <div className="p-3 z-10 space-y-2 pointer-events-none bg-gradient-to-t from-black/90 via-black/20 to-transparent">
                   {isPlaying && activeEvent && currentTime > 3 && (
                     <motion.div
                       initial={{ x: -20, opacity: 0 }}
                       animate={{ x: 0, opacity: 1 }}
-                      className="p-2 rounded bg-orange-500/20 border border-orange-500/40 backdrop-blur-sm max-w-[200px]"
+                      className="p-2.5 rounded bg-zinc-950/90 border border-orange-500/60 backdrop-blur-md max-w-[200px] shadow-lg shadow-black/50 animate-pulse"
                     >
-                      <span className="text-[9px] font-mono font-bold text-orange-400 block uppercase tracking-wider">
-                        ★ {activeEvent.type} REGISTRADO
+                      <span className="text-[9px] font-mono font-bold text-orange-400 block uppercase tracking-wider flex items-center gap-1">
+                        💥 {activeEvent.type} REGISTRADO
                       </span>
-                      <p className="text-[10px] text-white leading-tight font-sans">
+                      <p className="text-[10px] text-zinc-100 leading-tight font-sans font-medium">
                         {activeEvent.description}
                       </p>
                     </motion.div>
                   )}
 
-                  {/* Player & Subtitles Overlay */}
-                  <div className="text-center space-y-1">
-                    <p className="text-[10px] text-zinc-300 font-mono tracking-widest bg-zinc-950/80 px-2 py-0.5 rounded inline-block">
-                      {selectedScenario?.operatorUsed} | K/D: 1.45
-                    </p>
+                  {/* Weapon Status HUD & Subtitles Overlay */}
+                  <div className="space-y-1.5">
+                    {/* Subtitles when playing */}
                     {isPlaying && (
-                      <div className="text-sm font-extrabold text-yellow-400 tracking-wider uppercase drop-shadow-lg text-center animate-bounce px-2">
-                        &quot;WHAT A CRAZY SHOT! 🔥&quot;
+                      <div className="text-center">
+                        <span className="text-xs font-bold text-yellow-400 tracking-wide uppercase drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] bg-black/55 px-2 py-0.5 rounded inline-block text-center max-w-[90%]">
+                          &quot;WHAT A CRAZY SHOT! 🔥&quot;
+                        </span>
                       </div>
                     )}
+
+                    {/* Bottom HUD Bar */}
+                    <div className="flex items-end justify-between text-white font-mono text-[9px] pt-1 border-t border-white/10">
+                      {/* Health Gauges */}
+                      <div className="flex flex-col gap-0.5 w-1/2">
+                        <div className="flex justify-between items-center text-[8px] text-zinc-400 font-bold uppercase">
+                          <span>HP</span>
+                          <span className="text-white">100 / 100</span>
+                        </div>
+                        <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
+                          <div className="bg-emerald-500 h-full w-full" />
+                        </div>
+                      </div>
+
+                      {/* Ammo & Gun */}
+                      <div className="text-right">
+                        <span className="text-zinc-400 block text-[7px] uppercase font-bold tracking-wider">
+                          {(selectedScenario && OPERATOR_COLORS[selectedScenario.operatorUsed]) ? OPERATOR_COLORS[selectedScenario.operatorUsed].weapon : 'G36C'}
+                        </span>
+                        <span className="text-white font-black text-xs">30</span>
+                        <span className="text-zinc-400 text-[10px]"> / 120</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
